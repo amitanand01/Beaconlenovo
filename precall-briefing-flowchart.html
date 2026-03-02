@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Call Briefing Data Flow</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-box {
+            width: 40px;
+            height: 30px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+        
+        .data-source {
+            background: #e1f5ff;
+            border-color: #0078d4;
+        }
+        
+        .decision {
+            background: #fff4ce;
+            border-color: #f2c94c;
+        }
+        
+        .alert {
+            background: #ffe6e6;
+            border-color: #d32f2f;
+        }
+        
+        .process {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+        
+        .llm {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+        }
+        
+        .output {
+            background: #e3f2fd;
+            border-color: #1976d2;
+        }
+        
+        .mermaid {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        .info-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f4f8;
+            border-left: 4px solid #0078d4;
+            border-radius: 4px;
+        }
+        
+        .info-box h3 {
+            margin-top: 0;
+            color: #0078d4;
+        }
+        
+        .flow-phases {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .phase {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .phase h4 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        
+        .phase ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .phase li {
+            margin: 5px 0;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 AI Sales Copilot: Pre-Call Briefing Data Flow</h1>
+        <div class="subtitle">POC Architecture - Data Extraction to LLM-Generated Insights</div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box data-source"></div>
+                <span><strong>Data Sources</strong> (D365 Entities)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box decision"></div>
+                <span><strong>Decision Points</strong> (Business Rules)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box alert"></div>
+                <span><strong>Alert Flags</strong> (Risk Indicators)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box process"></div>
+                <span><strong>Processing Steps</strong> (Data Transform)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box llm"></div>
+                <span><strong>LLM Processing</strong> (AI Generation)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box output"></div>
+                <span><strong>Final Output</strong> (User Interface)</span>
+            </div>
+        </div>
+        
+        <div class="mermaid">
+flowchart TD
+    Start([Sales Rep Initiates Pre-Call Brief]) --> Input[/"User Input: Contact Name or Opportunity Name"/]
+    
+    Input --> Search{Search D365<br/>Dataverse}
+    
+    %% Data Collection Phase
+    Search --> |Query| Account[(Account Entity<br/>- Name<br/>- Industry<br/>- Revenue<br/>- Relationship Health)]
+    Search --> |Query| Contact[(Contact Entity<br/>- Full Name<br/>- Job Title<br/>- Phone<br/>- Email)]
+    Search --> |Query| Opportunity[(Opportunity Entity<br/>- Name<br/>- Value<br/>- Close Date<br/>- Stage<br/>- Probability)]
+    Search --> |Query| Activity[(Activity History<br/>- Last Call Date<br/>- Call Subject<br/>- Call Notes)]
+    Search --> |Query| Cases[(Support Cases<br/>- Title<br/>- Priority<br/>- Status)]
+    
+    %% Data Assembly
+    Account --> Assemble[Assemble Data Payload]
+    Contact --> Assemble
+    Opportunity --> Assemble
+    Activity --> Assemble
+    Cases --> Assemble
+    
+    %% Decision Logic Phase
+    Assemble --> DecisionEngine{Decision Engine<br/>Apply Business Rules}
+    
+    %% Alert Detection
+    DecisionEngine --> CheckUrgency{Close Date<br/>< 30 days?}
+    CheckUrgency -->|Yes| Alert1[🔥 Flag: URGENT]
+    CheckUrgency -->|No| CheckHealth
+    Alert1 --> CheckHealth
+    
+    CheckHealth{Relationship<br/>Health = At Risk?}
+    CheckHealth -->|Yes| Alert2[⚠️ Flag: RISK]
+    CheckHealth -->|No| CheckCase
+    Alert2 --> CheckCase
+    
+    CheckCase{Open Case<br/>Priority = High?}
+    CheckCase -->|Yes| Alert3[🚨 Flag: SUPPORT ISSUE]
+    CheckCase -->|No| CheckContact
+    Alert3 --> CheckContact
+    
+    CheckContact{Last Contact<br/>> 14 days?}
+    CheckContact -->|Yes| Alert4[⏰ Flag: OVERDUE]
+    CheckContact -->|No| CheckProb
+    Alert4 --> CheckProb
+    
+    CheckProb{Probability<br/>< 50%?}
+    CheckProb -->|Yes| Alert5[🚩 Flag: LOW CONFIDENCE]
+    CheckProb -->|No| CompileAlerts
+    Alert5 --> CompileAlerts
+    
+    %% Alert Compilation
+    CompileAlerts[Compile All Alerts]
+    
+    %% Context Analysis
+    CompileAlerts --> ContextAnalysis[Analyze Context:<br/>- Account profile<br/>- Contact authority<br/>- Deal snapshot]
+    
+    %% Conversation Continuity
+    ContextAnalysis --> ConvoContinuity[Build Conversation Continuity:<br/>- Summarize last interaction<br/>- Extract commitments<br/>- Calculate days elapsed]
+    
+    %% Strategy Generation
+    ConvoContinuity --> StrategyGen[Generate Call Strategy:<br/>- Define primary objective<br/>- Identify key talking points<br/>- Prepare questions]
+    
+    %% Risk Assessment
+    StrategyGen --> RiskAssess[Perform Risk Assessment:<br/>- Support impact<br/>- Competitive threats<br/>- Momentum indicators]
+    
+    %% Success Criteria
+    RiskAssess --> SuccessCriteria[Define Success Criteria:<br/>- Must-achieve outcomes<br/>- Success/failure conditions]
+    
+    %% Prompt Construction
+    SuccessCriteria --> BuildPrompt[Construct LLM Prompt:<br/>System Prompt + User Prompt<br/>+ Data Variables + Instructions]
+    
+    %% LLM Processing
+    BuildPrompt --> LLM{LLM Processing<br/>GPT-4 / Claude}
+    
+    LLM --> Generate[Generate Structured Output:<br/>- Alert section<br/>- Context section<br/>- Last conversation<br/>- Call strategy<br/>- Risk assessment<br/>- Success criteria]
+    
+    %% Output Formatting
+    Generate --> Format[Format Output:<br/>Apply template structure<br/>Add visual indicators<br/>Ensure scannability]
+    
+    %% Quality Check
+    Format --> QualityCheck{Quality Check:<br/>All sections present?<br/>Actionable insights?}
+    
+    QualityCheck -->|Fail| Regenerate[Regenerate with<br/>additional context]
+    Regenerate --> LLM
+    
+    QualityCheck -->|Pass| Display
+    
+    %% Final Output
+    Display[/"📞 Display Pre-Call Briefing<br/>in Copilot Studio Interface"/]
+    
+    Display --> End([Sales Rep Reviews Brief<br/>Makes Call])
+    
+    %% Styling
+    classDef dataSource fill:#e1f5ff,stroke:#0078d4,stroke-width:2px
+    classDef decision fill:#fff4ce,stroke:#f2c94c,stroke-width:2px
+    classDef alert fill:#ffe6e6,stroke:#d32f2f,stroke-width:2px
+    classDef process fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+    classDef llm fill:#f3e5f5,stroke:#9c27b0,stroke-width:3px
+    classDef output fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    
+    class Account,Contact,Opportunity,Activity,Cases dataSource
+    class CheckUrgency,CheckHealth,CheckCase,CheckContact,CheckProb,QualityCheck decision
+    class Alert1,Alert2,Alert3,Alert4,Alert5 alert
+    class Assemble,CompileAlerts,ContextAnalysis,ConvoContinuity,StrategyGen,RiskAssess,SuccessCriteria,BuildPrompt,Generate,Format process
+    class LLM llm
+    class Display,End output
+        </div>
+        
+        <div class="info-box">
+            <h3>📊 Flow Phases Breakdown</h3>
+            <div class="flow-phases">
+                <div class="phase">
+                    <h4>Phase 1: Data Collection</h4>
+                    <ul>
+                        <li>Query 5 D365 entities in parallel</li>
+                        <li>Extract 19 critical fields</li>
+                        <li>Handle missing data gracefully</li>
+                        <li><strong>Time:</strong> ~2-3 seconds</li>
+                    </ul>
+                </div>
+                
+                <div class="phase">
+                    <h4>Phase 2: Decision Engine</h4>
+                    <ul>
+                        <li>Apply 5 business rules</li>
+                        <li>Generate alert flags</li>
+                        <li>Calculate time-based metrics</li>
+                        <li><strong>Time:</strong> <1 second</li>
+                    </ul>
+                </div>
+                
+                <div class="phase">
+                    <h4>Phase 3: Context Building</h4>
+                    <ul>
+                        <li>Assemble account profile</li>
+                        <li>Analyze conversation history</li>
+                        <li>Generate call strategy</li>
+                        <li><strong>Time:</strong> <1 second</li>
+                    </ul>
+                </div>
+                
+                <div class="phase">
+                    <h4>Phase 4: LLM Processing</h4>
+                    <ul>
+                        <li>Construct comprehensive prompt</li>
+                        <li>Send to GPT-4/Claude</li>
+                        <li>Generate actionable insights</li>
+                        <li><strong>Time:</strong> 3-5 seconds</li>
+                    </ul>
+                </div>
+                
+                <div class="phase">
+                    <h4>Phase 5: Output Generation</h4>
+                    <ul>
+                        <li>Format structured response</li>
+                        <li>Apply visual hierarchy</li>
+                        <li>Quality assurance check</li>
+                        <li><strong>Time:</strong> <1 second</li>
+                    </ul>
+                </div>
+                
+                <div class="phase">
+                    <h4>Phase 6: User Interface</h4>
+                    <ul>
+                        <li>Display in Copilot Studio</li>
+                        <li>Enable interactive elements</li>
+                        <li>Sales rep reviews & calls</li>
+                        <li><strong>Total Time:</strong> 6-10 seconds</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box" style="background: #fff3cd; border-left-color: #f2c94c;">
+            <h3>⚡ Performance Metrics (POC Target)</h3>
+            <ul>
+                <li><strong>Data Retrieval:</strong> 2-3 seconds (parallel queries)</li>
+                <li><strong>Business Logic:</strong> <1 second (deterministic rules)</li>
+                <li><strong>LLM Generation:</strong> 3-5 seconds (API call)</li>
+                <li><strong>Total End-to-End:</strong> 6-10 seconds</li>
+                <li><strong>vs. Manual Process:</strong> 5-7 minutes → <strong>40-60x faster</strong></li>
+            </ul>
+        </div>
+        
+        <div class="info-box" style="background: #d1ecf1; border-left-color: #0c5460;">
+            <h3>🔧 Technical Implementation Notes</h3>
+            <ul>
+                <li><strong>Data Layer:</strong> Dataverse connector in Copilot Studio</li>
+                <li><strong>Orchestration:</strong> Power Automate for complex logic</li>
+                <li><strong>LLM Integration:</strong> Azure OpenAI Service (GPT-4)</li>
+                <li><strong>Error Handling:</strong> Graceful degradation if data missing</li>
+                <li><strong>Caching:</strong> Optional 5-min cache for repeat queries</li>
+                <li><strong>Security:</strong> Row-level security from D365 preserved</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>
